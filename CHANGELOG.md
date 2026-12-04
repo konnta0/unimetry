@@ -4,6 +4,16 @@ Notable changes to Unimetry are documented in this file.
 
 ## [Unreleased]
 
+## [0.12.0] - 2026-12-04
+
+### Added
+
+- Added `UnimetryEvent.Start(string name, long startUnixNano)` to start an event at a caller-supplied Unix epoch nanosecond timestamp. Non-positive values fall back to the current time.
+
+### Changed
+
+- Event log records now set `observedTimeUnixNano` to the time the OTLP payload is serialized instead of the event end time.
+
 ## [0.11.0] - 2026-11-20
 
 ### Added
@@ -45,7 +55,8 @@ Notable changes to Unimetry are documented in this file.
 
 - Added `UnimetryOptions.CaptureBuiltInMetrics` and the matching `UnimetrySettings` field. It defaults to enabled; disabling it stops and omits the built-in FPS, managed memory, and startup gauges without disabling application metrics.
 
-[Unreleased]: https://github.com/konnta0/unimetry/compare/v0.11.0...HEAD
+[Unreleased]: https://github.com/konnta0/unimetry/compare/v0.12.0...HEAD
+[0.12.0]: https://github.com/konnta0/unimetry/compare/v0.11.0...v0.12.0
 [0.11.0]: https://github.com/konnta0/unimetry/compare/v0.10.0...v0.11.0
 [0.10.0]: https://github.com/konnta0/unimetry/compare/v0.9.1...v0.10.0
 [0.9.1]: https://github.com/konnta0/unimetry/compare/v0.9.0...v0.9.1
