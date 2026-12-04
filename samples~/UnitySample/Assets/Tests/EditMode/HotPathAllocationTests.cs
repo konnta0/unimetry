@@ -90,9 +90,11 @@ namespace Unimetry.Tests
             var events = new EventRecord[1];
             events[0].Name = "player.jump";
             events[0].StartUnixNano = long.MaxValue;
-            events[0].EndUnixNano = long.MinValue;
+            events[0].EndUnixNano = long.MaxValue;
             events[0].SeverityNumber = (int)UnimetrySeverity.Info;
             events[0].Resource = ResourceSnapshot.FromOptions(options);
+            events[0].Tags = new[] { EventTag.FromLong("minimum", long.MinValue) };
+            events[0].TagCount = 1;
 
             var payload = OtlpJsonWriter.BuildLogsPayload(Array.Empty<PendingExport>(), events, 1, options);
 

@@ -42,11 +42,15 @@ namespace Unimetry.Tests
             events[0].TagCount = 1;
             events[0].Tags[0] = EventTag.FromInt("player.id", 7);
 
+            var before = EventClock.UnixNano();
             var payload = OtlpJsonWriter.BuildLogsPayload(new List<PendingExport>(), events, 1, options);
+            var after = EventClock.UnixNano();
 
             StringAssert.Contains("\"eventName\":\"player.jump\"", payload);
             StringAssert.Contains("\"timeUnixNano\":\"10\"", payload);
-            StringAssert.Contains("\"observedTimeUnixNano\":\"25\"", payload);
+            var observed = ReadQuotedLong(payload, "observedTimeUnixNano");
+            Assert.GreaterOrEqual(observed, before);
+            Assert.LessOrEqual(observed, after);
             StringAssert.Contains("\"unimetry.event.duration_ns\"", payload);
             StringAssert.Contains("\"intValue\":\"15\"", payload);
             StringAssert.Contains("\"player.id\"", payload);
@@ -184,6 +188,19 @@ namespace Unimetry.Tests
             }
 
             return count;
+        }
+
+        private static long ReadQuotedLong(string payload, string propertyName)
+        {
+            var marker = "\"" + propertyName + "\":\"";
+            var start = payload.IndexOf(marker, System.StringComparison.Ordinal);
+            Assert.GreaterOrEqual(start, 0, "Missing property " + propertyName + ".");
+            start += marker.Length;
+            var end = payload.IndexOf('"', start);
+            Assert.Greater(end, start, "Invalid property " + propertyName + ".");
+            return long.Parse(
+                payload.Substring(start, end - start),
+                System.Globalization.CultureInfo.InvariantCulture);
         }
     }
 }

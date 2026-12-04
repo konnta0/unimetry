@@ -77,6 +77,7 @@ namespace Unimetry.Internal
                 eventCount = events == null ? 0 : events.Length;
             }
 
+            var observedTimeUnixNano = eventCount > 0 ? EventClock.UnixNano() : 0L;
             using var builder = new JsonText(1024 + errorCount * 1024 + eventCount * 512);
             builder.Append("{\"resourceLogs\":[");
 
@@ -134,7 +135,7 @@ namespace Unimetry.Internal
                         builder.Append(',');
                     }
 
-                    AppendEventRecord(builder, events[index]);
+                    AppendEventRecord(builder, events[index], observedTimeUnixNano);
                 }
 
                 builder.Append("]}]}");
@@ -279,7 +280,10 @@ namespace Unimetry.Internal
             builder.Append('}');
         }
 
-        private static void AppendEventRecord(JsonText builder, EventRecord item)
+        private static void AppendEventRecord(
+            JsonText builder,
+            EventRecord item,
+            long observedTimeUnixNano)
         {
             var mappedSeverity = SeverityMapping.FromEventSeverity(item.SeverityNumber);
             var duration = item.EndUnixNano - item.StartUnixNano;
@@ -292,7 +296,7 @@ namespace Unimetry.Internal
             builder.Append("\"timeUnixNano\":\"");
             builder.Append(item.StartUnixNano);
             builder.Append("\",\"observedTimeUnixNano\":\"");
-            builder.Append(item.EndUnixNano);
+            builder.Append(observedTimeUnixNano);
             builder.Append("\",\"severityNumber\":");
             builder.Append(mappedSeverity.Number);
             builder.Append(",\"severityText\":\"");

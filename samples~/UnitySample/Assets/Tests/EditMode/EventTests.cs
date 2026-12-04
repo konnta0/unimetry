@@ -168,6 +168,66 @@ namespace Unimetry.Tests
         }
 
         [Test]
+        public void Start_WithSpecifiedTime_ExportsThatTime()
+        {
+            Initialize();
+            const long startUnixNano = 1_700_000_000_000_000_000L;
+            using (var handle = UnimetryEvent.Start("manual.replayed", startUnixNano))
+            {
+                handle.SetTag("source", "offline");
+            }
+
+            var records = Copy();
+            Assert.AreEqual(1, records.Length);
+            Assert.AreEqual(startUnixNano, records[0].StartUnixNano);
+            Assert.GreaterOrEqual(records[0].EndUnixNano, startUnixNano);
+            Assert.Less(records[0].EndUnixNano - startUnixNano, 5_000_000_000L);
+            Assert.AreEqual("offline", records[0].Tags[0].Text);
+
+            var payload = OtlpJsonWriter.BuildLogsPayload(
+                new List<PendingExport>(),
+                records,
+                records.Length,
+                new UnimetryOptions
+                {
+                    Endpoint = "http://127.0.0.1:9",
+                    ServiceName = "unimetry-event-test",
+                });
+            StringAssert.Contains("\"timeUnixNano\":\"1700000000000000000\"", payload);
+        }
+
+        [TestCase(0L)]
+        [TestCase(-1L)]
+        public void Start_WithNonPositiveTime_ExportsCurrentTime(long invalidStartUnixNano)
+        {
+            Initialize();
+            var before = EventClock.UnixNano();
+            using (var handle = UnimetryEvent.Start("manual.invalid-time", invalidStartUnixNano))
+            {
+                handle.SetTag("source", "fallback");
+            }
+
+            var after = EventClock.UnixNano();
+            var records = Copy();
+            Assert.AreEqual(1, records.Length);
+            Assert.GreaterOrEqual(records[0].StartUnixNano, before);
+            Assert.LessOrEqual(records[0].StartUnixNano, after);
+
+            var payload = OtlpJsonWriter.BuildLogsPayload(
+                new List<PendingExport>(),
+                records,
+                records.Length,
+                new UnimetryOptions
+                {
+                    Endpoint = "http://127.0.0.1:9",
+                    ServiceName = "unimetry-event-test",
+                });
+            StringAssert.Contains(
+                "\"timeUnixNano\":\"" + records[0].StartUnixNano + "\"",
+                payload);
+        }
+
+        [Test]
         public void SetAttribute_IsCopiedOntoLaterEvents()
         {
             UnimetryEvent.SetAttribute("user.id", "player-1");
