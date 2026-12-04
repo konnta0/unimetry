@@ -82,6 +82,26 @@ namespace Unimetry
         }
 
         /// <summary>
+        /// Starts an event at the specified start time, for example when resending an event recorded earlier.
+        /// </summary>
+        /// <param name="name">Event name stored in the OTLP <c>eventName</c> field.</param>
+        /// <param name="startTime">
+        /// Start time converted to UTC Unix epoch nanoseconds. A value at or before the Unix epoch uses the current time.
+        /// </param>
+        /// <returns>A pooled handle, or <see langword="null"/> when capture is disabled.</returns>
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
+        public static EventHandle Start(string name, DateTimeOffset startTime)
+        {
+            var ticksSinceUnixEpoch = startTime.UtcTicks - DateTimeOffset.UnixEpoch.UtcTicks;
+            var startUnixNano = ticksSinceUnixEpoch <= 0
+                ? 0L
+                : ticksSinceUnixEpoch > long.MaxValue / 100L
+                    ? long.MaxValue
+                    : ticksSinceUnixEpoch * 100L;
+            return Start(name, startUnixNano);
+        }
+
+        /// <summary>
         /// Records a point event whose start and end times are the same.
         /// </summary>
         /// <param name="name">Event name stored in the OTLP <c>eventName</c> field.</param>
