@@ -4,6 +4,12 @@ Notable changes to Unimetry are documented in this file.
 
 ## [Unreleased]
 
+## [0.13.0] - 2026-12-04
+
+### Added
+
+- Added `UnimetryEvent.Start(string name, DateTimeOffset startTime)` to start an event from a UTC-normalized date and time. Values at or before the Unix epoch fall back to the current time.
+
 ## [0.12.0] - 2026-12-04
 
 ### Added
@@ -55,7 +61,8 @@ Notable changes to Unimetry are documented in this file.
 
 - Added `UnimetryOptions.CaptureBuiltInMetrics` and the matching `UnimetrySettings` field. It defaults to enabled; disabling it stops and omits the built-in FPS, managed memory, and startup gauges without disabling application metrics.
 
-[Unreleased]: https://github.com/konnta0/unimetry/compare/v0.12.0...HEAD
+[Unreleased]: https://github.com/konnta0/unimetry/compare/v0.13.0...HEAD
+[0.13.0]: https://github.com/konnta0/unimetry/compare/v0.12.0...v0.13.0
 [0.12.0]: https://github.com/konnta0/unimetry/compare/v0.11.0...v0.12.0
 [0.11.0]: https://github.com/konnta0/unimetry/compare/v0.10.0...v0.11.0
 [0.10.0]: https://github.com/konnta0/unimetry/compare/v0.9.1...v0.10.0
